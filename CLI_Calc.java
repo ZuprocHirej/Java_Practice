@@ -28,22 +28,31 @@ public class CLI_Calc {
         Scanner userInput = new Scanner(System.in);
 
         int option = 0;
-        double num1, num2, result;
-        boolean isValid = false;
+        double num1, num2, result, prevResult = 0.0;
+        boolean isValid = false, usingPrevResult = false;
 
         do { 
 
             try {
-                System.out.println("""
+
+                if (usingPrevResult == true) {
+
+                } else {
+
+                    System.out.println("""
                             --- CLI Calculator ---
                             1. Add
                             2. Subtract
                             3. Multiply
                             4. Divide
                             5. Exit
+
+                            6. Use Previous Result
                                """);
-                option = userInput.nextInt();
-                System.out.println();
+                    option = userInput.nextInt();
+                    System.out.println();
+
+                }
 
                 switch (option) {
                     case 1:
@@ -52,18 +61,28 @@ public class CLI_Calc {
 
                             try {
 
-                                System.out.println("- - -\n");
-                                System.out.print("Enter the First Value: ");
-                                num1 = userInput.nextDouble();
-                                
+                                if (usingPrevResult == true) {
+
+                                    num1 = prevResult;
+
+                                } else {
+
+                                    System.out.println("- - -\n");
+                                    System.out.print("Enter the First Value: ");
+                                    num1 = userInput.nextDouble();
+
+                                }
+
                                 System.out.print("Enter the Second Value: ");
                                 num2 = userInput.nextDouble();
 
                                 result = add(num1, num2);
 
                                 System.out.println();
-                                System.out.println("Sum: " + result);
+                                System.out.printf("Sum: %.2f\n", result);
                                 System.out.println();
+                                usingPrevResult = false;
+                                prevResult = result;
                                 isValid = true;
 
                             } catch (InputMismatchException e) {
@@ -74,6 +93,8 @@ public class CLI_Calc {
                             }
 
                         }
+
+                        isValid = false;
 
                         break;
 
@@ -83,9 +104,17 @@ public class CLI_Calc {
 
                             try {
 
-                                System.out.println("- - -\n");
-                                System.out.print("Enter the First Value: ");
-                                num1 = userInput.nextDouble();
+                                if (usingPrevResult == true) {
+
+                                    num1 = prevResult;
+
+                                } else {
+
+                                    System.out.println("- - -\n");
+                                    System.out.print("Enter the First Value: ");
+                                    num1 = userInput.nextDouble();
+
+                                }
                                 
                                 System.out.print("Enter the Second Value: ");
                                 num2 = userInput.nextDouble();
@@ -93,8 +122,10 @@ public class CLI_Calc {
                                 result = sub(num1, num2);
 
                                 System.out.println();
-                                System.out.println("Sum: " + result);
+                                System.out.printf("Sum: %.2f\n", result);
                                 System.out.println();
+                                usingPrevResult = false;
+                                prevResult = result;
                                 isValid = true;
                                 
                             } catch (InputMismatchException e) {
@@ -106,6 +137,8 @@ public class CLI_Calc {
 
                         }
 
+                        isValid = false;
+                        
                         break;
 
                     case 3:
@@ -114,9 +147,17 @@ public class CLI_Calc {
 
                             try {
 
-                                System.out.println("- - -\n");
-                                System.out.print("Enter the First Value: ");
-                                num1 = userInput.nextDouble();
+                                if (usingPrevResult == true) {
+
+                                    num1 = prevResult;
+
+                                } else {
+
+                                    System.out.println("- - -\n");
+                                    System.out.print("Enter the First Value: ");
+                                    num1 = userInput.nextDouble();
+
+                                }
                                 
                                 System.out.print("Enter the Second Value: ");
                                 num2 = userInput.nextDouble();
@@ -124,8 +165,10 @@ public class CLI_Calc {
                                 result = multi(num1, num2);
 
                                 System.out.println();
-                                System.out.println("Sum: " + result);
+                                System.out.printf("Sum: %.2f\n", result);
                                 System.out.println();
+                                usingPrevResult = false;
+                                prevResult = result;
                                 isValid = true;
                                 
                             } catch (InputMismatchException e) {
@@ -136,6 +179,8 @@ public class CLI_Calc {
                             }
 
                         }
+
+                        isValid = false;
 
                         break;
                         
@@ -145,19 +190,34 @@ public class CLI_Calc {
 
                             try {
 
-                                System.out.println("- - -\n");
-                                System.out.print("Enter the First Value: ");
-                                num1 = userInput.nextDouble();
+                                if (usingPrevResult == true) {
+
+                                    num1 = prevResult;
+
+                                } else {
+
+                                    System.out.println("- - -\n");
+                                    System.out.print("Enter the First Value: ");
+                                    num1 = userInput.nextDouble();
+
+                                }
                                 
                                 System.out.print("Enter the Second Value: ");
                                 num2 = userInput.nextDouble();
 
-                                result = div(num1, num2);
+                                if (num2 == 0) {
+                                    System.out.println("\nNaN\n");
+                                } else {
+                                    result = div(num1, num2);
 
                                 System.out.println();
-                                System.out.println("Sum: " + result);
+                                System.out.printf("Sum: %.2f\n", result);
                                 System.out.println();
+                                usingPrevResult = false;
+                                prevResult = result;
                                 isValid = true;
+
+                                }
                                 
                             } catch (InputMismatchException e) {
 
@@ -168,11 +228,38 @@ public class CLI_Calc {
 
                         }
 
+                        isValid = false;
+
                         break;
+
+                    case 6:
+                        System.out.println("""
+                                            --- Select an Operation ---
+                                            1. Add
+                                            2. Subtract
+                                            3. Multiply
+                                            4. Divide
+                                             """);
+                            option = userInput.nextInt();
+                            System.out.println();
+
+                            usingPrevResult = true;
+
+                            break;
                         
                     default:
-                        System.out.println("Exiting Program...");
-                        break;
+
+                        if ((option < 1) || (option > 6)) {
+
+                            System.out.println("ERROR! Enter a Valid Number from 1-5.\n");
+
+                        } else {
+
+                            System.out.println("Exiting Program...");
+                            break;
+
+                        }
+    
                 }
 
             } catch (InputMismatchException e) {
@@ -180,7 +267,7 @@ public class CLI_Calc {
                 userInput.next();
             }
             
-
+        
         } while (option != 5);
 
         userInput.close();
