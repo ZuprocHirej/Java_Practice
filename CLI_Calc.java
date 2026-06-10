@@ -206,7 +206,7 @@ public class CLI_Calc {
                                 num2 = userInput.nextDouble();
 
                                 if (num2 == 0) {
-                                    System.out.println("\nNaN\n");
+                                    System.out.println("\nERROR! Cannot divide b zero (NaN).\n");
                                 } else {
                                     result = div(num1, num2);
 
