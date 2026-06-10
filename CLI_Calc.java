@@ -1,8 +1,16 @@
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class CLI_Calc {
     
+    private static final String DB_URL = "jdbc:sqlite:calc_history.db";
+
     public static double add(double num1, double num2) {
         double result = num1 + num2;
         return result;
@@ -22,6 +30,45 @@ public class CLI_Calc {
         double result = num1 / num2;
         return result;
     }
+
+    public static void saveHistory(String operationText) {
+        String SQL = "INSERT INTO history(operation) VALUES(?)";
+    
+        try (Connection conn = DriverManager.getConnection(DB_URL); PreparedStatement pstmt = conn.prepareStatement(SQL)) {
+            pstmt.setString(1, operationText);
+            pstmt.executeUpdate();
+        } catch (SQLException e) {
+            System.err.println("Error saving history: " + e.getMessage());
+        }
+    }
+
+    public static void viewHistory() {
+        String SQL = "SELECT id, operation FROM history";
+
+        System.out.println("\n--- Calculation History ---");
+
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(SQL)) {
+
+            boolean hasHistory = false;
+
+            while (rs.next()) {
+                hasHistory = true;
+                int id = rs.getInt("id");
+                String operation = rs.getString("operation");
+                System.out.printf("[%d] %s\n", id, operation);
+            }
+
+            if (!hasHistory) {
+                System.out.println("No history recorded yet.");
+            }
+
+            } catch (SQLException e) {
+                System.err.println("Error reading history: " + e.getMessage());
+            }
+            System.out.println("---------------------------\n");
+    }
     
     public static void main(String[] args) {
         
@@ -30,6 +77,19 @@ public class CLI_Calc {
         int option = 0;
         double num1, num2, result, prevResult = 0.0;
         boolean isValid = false, usingPrevResult = false;
+
+        try (Connection conn = DriverManager.getConnection(DB_URL); Statement stmt = conn.createStatement()) {
+
+            String createTableSQL = """
+                                    CREATE TABLE IF NOT EXISTS history (
+                                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                        operation TEXT NOT NULL
+                                    );                                    
+                                    """;
+            stmt.execute(createTableSQL);
+        } catch (SQLException e) {
+            System.err.println("Database initialization error: " + e.getMessage());
+        }
 
         do { 
 
@@ -45,9 +105,10 @@ public class CLI_Calc {
                             2. Subtract
                             3. Multiply
                             4. Divide
-                            5. Exit
+                            5. Use Previous Result
+                            6. View History
 
-                            6. Use Previous Result
+                            7. Exit
                                """);
                     option = userInput.nextInt();
                     System.out.println();
@@ -81,6 +142,10 @@ public class CLI_Calc {
                                 System.out.println();
                                 System.out.printf("Sum: %.2f\n", result);
                                 System.out.println();
+
+                                String historyStr = String.format("%.2f + %.2f = %.2f", num1, num2, result);
+                                saveHistory(historyStr);
+
                                 usingPrevResult = false;
                                 prevResult = result;
                                 isValid = true;
@@ -124,6 +189,10 @@ public class CLI_Calc {
                                 System.out.println();
                                 System.out.printf("Sum: %.2f\n", result);
                                 System.out.println();
+
+                                String historyStr = String.format("%.2f + %.2f = %.2f", num1, num2, result);
+                                saveHistory(historyStr);
+
                                 usingPrevResult = false;
                                 prevResult = result;
                                 isValid = true;
@@ -167,6 +236,10 @@ public class CLI_Calc {
                                 System.out.println();
                                 System.out.printf("Sum: %.2f\n", result);
                                 System.out.println();
+
+                                String historyStr = String.format("%.2f + %.2f = %.2f", num1, num2, result);
+                                saveHistory(historyStr);
+
                                 usingPrevResult = false;
                                 prevResult = result;
                                 isValid = true;
@@ -213,6 +286,10 @@ public class CLI_Calc {
                                 System.out.println();
                                 System.out.printf("Sum: %.2f\n", result);
                                 System.out.println();
+
+                                String historyStr = String.format("%.2f + %.2f = %.2f", num1, num2, result);
+                                saveHistory(historyStr);
+
                                 usingPrevResult = false;
                                 prevResult = result;
                                 isValid = true;
@@ -232,7 +309,7 @@ public class CLI_Calc {
 
                         break;
 
-                    case 6:
+                    case 5:
                         System.out.println("""
                                             --- Select an Operation ---
                                             1. Add
@@ -246,12 +323,16 @@ public class CLI_Calc {
                             usingPrevResult = true;
 
                             break;
+
+                    case 6:
+                        viewHistory();
+                        break;
                         
                     default:
 
-                        if ((option < 1) || (option > 6)) {
+                        if ((option < 1) || (option > 8)) {
 
-                            System.out.println("ERROR! Enter a Valid Number from 1-5.\n");
+                            System.out.println("ERROR! Enter a Valid Number from 1-6.\n");
 
                         } else {
 
@@ -268,7 +349,7 @@ public class CLI_Calc {
             }
             
         
-        } while (option != 5);
+        } while (option != 7);
 
         userInput.close();
     }
